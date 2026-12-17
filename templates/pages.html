@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>
+    {% if page == 'register' %}Register — MOVIE MAGIC
+    {% elif page == 'login' %}Login — MOVIE MAGIC
+    {% elif page == 'movies' %}Movies — MOVIE MAGIC
+    {% elif page == 'movie_details' %}{{ movie.title }} — MOVIE MAGIC
+    {% elif page == 'seats' %}Select Seats — {{ show.movie_title }} | MOVIE MAGIC
+    {% elif page == 'confirmation' %}Booking Confirmed ({{ booking.booking_id }}) — MOVIE MAGIC
+    {% elif page == 'bookings' %}My Bookings — MOVIE MAGIC
+    {% elif page == 'about' %}About Us — MOVIE MAGIC
+    {% elif page == 'contact' %}Contact Us — MOVIE MAGIC
+    {% else %}{{ error_code|default('Info') }} — MOVIE MAGIC
+    {% endif %}
+  </title>
+  <style>
+    :root {
+      --bg-black: #05060b;
+      --bg-navy: #0a0f1e;
+      --bg-charcoal: #121728;
+      --bg-card: #161c30;
+      --bg-card-hover: #1e2640;
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --accent-red: #e50914;
+      --accent-red-hover: #ff2230;
+      --accent-purple: #7c3aed;
+      --accent-blue: #3b82f6;
+      --accent-green: #10b981;
+      --accent-gold: #f59e0b;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-card: 0 16px 38px rgba(0, 0, 0, 0.5);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(124, 58, 237, 0.15), transparent 38%),
+        radial-gradient(circle at top left, rgba(229, 9, 20, 0.12), transparent 34%),
+        linear-gradient(180deg, var(--bg-black) 0%, var(--bg-navy) 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+
+    .container {
+      width: min(1220px, 92%);
+      margin: 0 auto;
+    }
+
+    /* Navigation */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(5, 6, 11, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 14px 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent-red), var(--accent-purple));
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 20px rgba(229, 9, 20, 0.32);
+    }
+
+    .brand-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      display: block;
+      background: linear-gradient(90deg, #ffffff, #fca5a5);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-tag {
+      font-size: 0.66rem;
+      color: var(--text-secondary);
+      display: block;
+    }
+
+    .nav-toggle-check { display: none; }
+
+    .nav-toggle-label {
+      display: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex: 1;
+      margin-left: 16px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      list-style: none;
+    }
+
+    .nav-link {
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all 0.22s ease;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-link.active {
+      box-shadow: inset 0 -2px 0 var(--accent-red);
+    }
+
+    .nav-auth {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .user-badge {
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(124, 58, 237, 0.2);
+      border: 1px solid rgba(124, 58, 237, 0.45);
+      color: #e9d5ff;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+      text-align: center;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-red), #b80710);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(229, 9, 20, 0.34);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--accent-red-hover), var(--accent-red));
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--border-subtle);
+      color: #ffffff;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-purple {
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+      color: #ffffff;
+    }
+
+    .btn-sm { padding: 7px 14px; font-size: 0.84rem; border-radius: 8px; }
+    .btn-lg { padding: 13px 24px; font-size: 1rem; border-radius: 12px; }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: #090d1a;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.93rem;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent-red);
+      box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.2);
+    }
+
+    /* Flash Alerts */
+    .flash-stack {
+      padding-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .alert {
+      padding: 13px 18px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.92rem;
+    }
+
+    .alert-success { border-left: 4px solid var(--accent-green); color: #a7f3d0; }
+    .alert-error { border-left: 4px solid var(--accent-red); color: #fecdd3; }
+    .alert-warning { border-left: 4px solid var(--accent-gold); color: #fde68a; }
+    .alert-info { border-left: 4px solid var(--accent-blue); color: #bfdbfe; }
+
+    main { flex: 1; padding-bottom: 56px; }
+
+    /* Auth Cards */
+    .auth-wrap {
+      min-height: calc(100vh - 230px);
+      display: grid;
+      place-items: center;
+      padding: 36px 0;
+    }
+
+    .auth-card {
+      width: min(490px, 94%);
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-lg);
+      padding: 32px 28px;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* Movies Listing */
+    .page-head {
+      padding: 34px 0 24px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: linear-gradient(180deg, rgba(124, 58, 237, 0.12), transparent);
+    }
+
+    .filter-card {
+      margin-top: 20px;
+      background: var(--bg-charcoal);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 1.5fr repeat(5, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .movie-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 22px;
+      margin-top: 26px;
+    }
+
+    .movie-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .movie-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(229, 9, 20, 0.5);
+    }
+
+    .poster-box {
+      position: relative;
+      aspect-ratio: 400 / 540;
+      overflow: hidden;
+    }
+
+    .poster-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .badge-status {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .badge-now { background: rgba(16, 185, 129, 0.24); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .badge-soon { background: rgba(124, 58, 237, 0.3); color: #ddd6fe; border: 1px solid rgba(124, 58, 237, 0.55); }
+
+    .badge-rating {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(5, 6, 11, 0.85);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fbbf24;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .chip {
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Movie Details */
+    .details-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 32px;
+      align-items: start;
+      padding: 34px 0;
+    }
+
+    .details-poster {
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: var(--shadow-card);
+    }
+
+    .date-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .date-tab {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .date-tab.active, .date-tab:hover {
+      background: var(--accent-red);
+      border-color: var(--accent-red);
+      color: #ffffff;
+    }
+
+    .theatre-row {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .slot-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .slot-link {
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.1);
+      color: #6ee7b7;
+      text-align: center;
+      min-width: 118px;
+      transition: all 0.2s ease;
+    }
+
+    .slot-link:hover {
+      background: var(--accent-red);
+      border-color: var(--accent-red);
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    /* Pure-CSS Checkbox Seat Selection */
+    .seats-grid-wrap {
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      gap: 26px;
+      padding-top: 28px;
+      align-items: start;
+    }
+
+    .auditorium {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 26px 18px;
+      overflow-x: auto;
+    }
+
+    .cinema-screen {
+      width: min(500px, 88%);
+      height: 16px;
+      margin: 0 auto 8px;
+      border-top: 4px solid #38bdf8;
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.25), transparent);
+      box-shadow: 0 -10px 26px rgba(56, 189, 248, 0.35);
+    }
+
+    .seat-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 22px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    .tier-heading {
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      margin: 16px 0 10px;
+    }
+
+    .seat-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 8px;
+      min-width: 530px;
+    }
+
+    .row-tag {
+      width: 24px;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .aisle { width: 22px; flex-shrink: 0; }
+
+    .seat-checkbox {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .seat-box {
+      width: 34px;
+      height: 32px;
+      border-radius: 7px 7px 4px 4px;
+      display: grid;
+      place-items: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+      border: 1px solid #10b981;
+      background: rgba(16, 185, 129, 0.16);
+      color: #a7f3d0;
+    }
+
+    .seat-box.tier-executive {
+      border-color: #3b82f6;
+      background: rgba(59, 130, 246, 0.18);
+      color: #dbeafe;
+    }
+
+    .seat-box.tier-premium {
+      border-color: #a855f7;
+      background: rgba(124, 58, 237, 0.24);
+      color: #f3e8ff;
+    }
+
+    .seat-box:hover {
+      transform: translateY(-2px);
+      border-color: #ffffff;
+    }
+
+    .seat-checkbox:checked + .seat-box {
+      background: linear-gradient(135deg, var(--accent-red), #b91c1c) !important;
+      border-color: #ff7a82 !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 14px rgba(229, 9, 20, 0.65);
+      transform: scale(1.06);
+    }
+
+    .seat-checkbox:disabled + .seat-box {
+      background: rgba(100, 116, 139, 0.35) !important;
+      border-color: rgba(100, 116, 139, 0.45) !important;
+      color: rgba(203, 213, 225, 0.45) !important;
+      cursor: not-allowed;
+      text-decoration: line-through;
+      transform: none;
+    }
+
+    .sidebar-panel {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* Confirmation Ticket */
+    .ticket-wrap {
+      max-width: 820px;
+      margin: 34px auto 0;
+    }
+
+    .ticket-box {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+
+    .ticket-top {
+      padding: 22px 26px;
+      background: linear-gradient(135deg, #1b2238, #111524);
+      border-bottom: 2px dashed rgba(255, 255, 255, 0.16);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .ticket-body {
+      padding: 26px;
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 24px;
+    }
+
+    .ticket-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .ticket-meta-grid label {
+      display: block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    /* Bookings History & Info Cards */
+    .booking-row {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: 88px 1fr auto;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 22px;
+      margin-top: 26px;
+    }
+
+    .info-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 24px;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: 26px;
+      padding-top: 28px;
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--bg-charcoal);
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius-lg);
+      margin-top: 24px;
+    }
+
+    footer {
+      margin-top: auto;
+      background: #040509;
+      border-top: 1px solid var(--border-subtle);
+      padding: 28px 0;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+
+    @media (max-width: 960px) {
+      .filter-grid { grid-template-columns: repeat(2, 1fr); }
+      .seats-grid-wrap, .details-grid, .contact-grid { grid-template-columns: 1fr; }
+      .nav-toggle-label { display: inline-block; }
+      .nav-menu {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        margin-left: 0;
+        padding-top: 12px;
+        border-top: 1px solid var(--border-subtle);
+      }
+      .nav-toggle-check:checked ~ .nav-menu { display: flex; }
+      .nav-links { flex-direction: column; align-items: stretch; }
+    }
+
+    @media (max-width: 640px) {
+      .filter-grid, .ticket-body, .ticket-meta-grid, .booking-row { grid-template-columns: 1fr; }
+      .movie-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+    }
+
+    @media print {
+      body { background: #ffffff !important; color: #111827 !important; }
+      .navbar, footer, .flash-stack, .no-print { display: none !important; }
+      .ticket-box {
+        background: #ffffff !important;
+        color: #111827 !important;
+        border: 2px solid #111827 !important;
+        box-shadow: none !important;
+      }
+      .ticket-top { background: #f3f4f6 !important; color: #111827 !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3a2 2 0 1 0 0 4v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2 2 0 1 0 0-4V6Z" stroke="#fff" stroke-width="2"/>
+            <polygon points="10,9 16,12 10,15" fill="#fff"/>
+          </svg>
+        </span>
+        <span>
+          <span class="brand-title">MOVIE MAGIC</span>
+          <span class="brand-tag">Your Movie. Your Seats. Your Experience.</span>
+        </span>
+      </a>
+
+      <input type="checkbox" id="nav-toggle" class="nav-toggle-check" />
+      <label for="nav-toggle" class="nav-toggle-label">Menu &#9776;</label>
+
+      <div class="nav-menu">
+        <ul class="nav-links">
+          <li><a href="{{ url_for('index') }}" class="nav-link">Home</a></li>
+          <li><a href="{{ url_for('movies') }}" class="nav-link {% if page in ('movies','movie_details','seats') %}active{% endif %}">Movies</a></li>
+          <li><a href="{{ url_for('my_bookings') }}" class="nav-link {% if page in ('bookings','confirmation') %}active{% endif %}">My Bookings</a></li>
+          <li><a href="{{ url_for('about') }}" class="nav-link {% if page == 'about' %}active{% endif %}">About</a></li>
+          <li><a href="{{ url_for('contact') }}" class="nav-link {% if page == 'contact' %}active{% endif %}">Contact</a></li>
+        </ul>
+
+        <div class="nav-auth">
+          {% if current_user %}
+            <span class="user-badge">{{ current_user.full_name }}</span>
+            <form action="{{ url_for('logout') }}" method="POST" style="display:inline;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button type="submit" class="btn btn-secondary btn-sm">Logout</button>
+            </form>
+          {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-secondary btn-sm">Login</a>
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Register</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="container flash-stack">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category if category in ('success','error','warning','info') else 'info' }}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main>
+    {# ==================== A. REGISTRATION ==================== #}
+    {% if page == 'register' %}
+      <div class="auth-wrap">
+        <div class="auth-card">
+          <h1 style="font-size:1.75rem;margin-bottom:6px;text-align:center;">Create Your Account</h1>
+          <p style="color:var(--text-secondary);font-size:0.9rem;text-align:center;margin-bottom:22px;">
+            Join Movie Magic to book seats and track your ticket history.
+          </p>
+
+          <form action="{{ url_for('register') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <div class="form-group">
+              <label class="form-label" for="full_name">Full Name</label>
+              <input type="text" id="full_name" name="full_name" class="form-control" value="{{ form_data.get('full_name', '') }}" placeholder="e.g., Priya Nair" required minlength="2" maxlength="80" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="email">Email Address</label>
+              <input type="email" id="email" name="email" class="form-control" value="{{ form_data.get('email', '') }}" placeholder="you@example.com" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="phone">Phone Number</label>
+              <input type="tel" id="phone" name="phone" class="form-control" value="{{ form_data.get('phone', '') }}" placeholder="+91 9876543210" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="password">Password (min 8 characters)</label>
+              <input type="password" id="password" name="password" class="form-control" placeholder="Create a strong password" required minlength="8" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="confirm_password">Confirm Password</label>
+              <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="Re-enter password" required minlength="8" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Register Account</button>
+          </form>
+
+          <p style="text-align:center;margin-top:18px;font-size:0.9rem;color:var(--text-secondary);">
+            Already registered? <a href="{{ url_for('login') }}" style="color:#fb7185;font-weight:600;">Log in here</a>
+          </p>
+        </div>
+      </div>
+
+    {# ==================== B. LOGIN ==================== #}
+    {% elif page == 'login' %}
+      <div class="auth-wrap">
+        <div class="auth-card">
+          <h1 style="font-size:1.75rem;margin-bottom:6px;text-align:center;">Welcome Back</h1>
+          <p style="color:var(--text-secondary);font-size:0.9rem;text-align:center;margin-bottom:22px;">
+            Sign in to select seats and manage your movie tickets.
+          </p>
+
+          <form action="{{ url_for('login') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <input type="hidden" name="next" value="{{ next_url }}" />
+
+            <div class="form-group">
+              <label class="form-label" for="email">Email Address</label>
+              <input type="email" id="email" name="email" class="form-control" value="{{ email }}" placeholder="you@example.com" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="password">Password</label>
+              <input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" required />
+            </div>
+            <div style="margin-bottom:18px;font-size:0.88rem;color:var(--text-secondary);">
+              <label style="cursor:pointer;">
+                <input type="checkbox" name="remember" /> Remember me for 7 days
+              </label>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Login</button>
+          </form>
+
+          <div style="margin-top:18px;padding:12px 14px;border-radius:10px;background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.3);font-size:0.84rem;color:#cbd5e1;">
+            <strong style="color:#93c5fd;">Demo Account:</strong><br />
+            Email: <code>demo@moviemagic.com</code> &nbsp;|&nbsp; Password: <code>DemoUser@123</code>
+          </div>
+
+          <p style="text-align:center;margin-top:18px;font-size:0.9rem;color:var(--text-secondary);">
+            New to Movie Magic? <a href="{{ url_for('register') }}" style="color:#fb7185;font-weight:600;">Create an account</a>
+          </p>
+        </div>
+      </div>
+
+    {# ==================== C. MOVIE LISTING ==================== #}
+    {% elif page == 'movies' %}
+      <section class="page-head">
+        <div class="container">
+          <h1 style="font-size:2rem;margin-bottom:4px;">Explore Movies</h1>
+          <p style="color:var(--text-secondary);">Search by movie name and filter by genre, language, and city.</p>
+
+          <div class="filter-card">
+            <form action="{{ url_for('movies') }}" method="GET" class="filter-grid">
+              <input type="text" name="search" value="{{ selected_search }}" class="form-control" placeholder="Search title or cast..." aria-label="Search movies" />
+
+              <select name="genre" class="form-control" aria-label="Genre filter">
+                <option value="">All Genres</option>
+                {% for g in genres %}
+                  <option value="{{ g }}" {% if selected_genre == g %}selected{% endif %}>{{ g }}</option>
+                {% endfor %}
+              </select>
+
+              <select name="language" class="form-control" aria-label="Language filter">
+                <option value="">All Languages</option>
+                {% for lang in languages %}
+                  <option value="{{ lang }}" {% if selected_language == lang %}selected{% endif %}>{{ lang }}</option>
+                {% endfor %}
+              </select>
+
+              <select name="location" class="form-control" aria-label="Location filter">
+                <option value="">All Cities</option>
+                {% for loc in locations %}
+                  <option value="{{ loc }}" {% if selected_location == loc %}selected{% endif %}>{{ loc }}</option>
+                {% endfor %}
+              </select>
+
+              <select name="status" class="form-control" aria-label="Status filter">
+                <option value="">All Releases</option>
+                <option value="now_showing" {% if selected_status == 'now_showing' %}selected{% endif %}>Now Showing</option>
+                <option value="coming_soon" {% if selected_status == 'coming_soon' %}selected{% endif %}>Coming Soon</option>
+              </select>
+
+              <select name="sort" class="form-control" aria-label="Sort order">
+                <option value="popularity" {% if selected_sort == 'popularity' %}selected{% endif %}>Popularity</option>
+                <option value="rating" {% if selected_sort == 'rating' %}selected{% endif %}>Rating</option>
+                <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Release Date</option>
+              </select>
+
+              <div style="display:flex;gap:8px;">
+                <button type="submit" class="btn btn-primary">Filter</button>
+                <a href="{{ url_for('movies') }}" class="btn btn-secondary">Clear</a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <div class="container">
+        <p style="margin-top:24px;color:var(--text-secondary);">Showing <strong>{{ movies|length }}</strong> movie(s)</p>
+        {% if movies %}
+          <div class="movie-grid">
+            {% for m in movies %}
+              <article class="movie-card">
+                <a href="{{ url_for('movie_details', movie_id=m.movie_id) }}" class="poster-box">
+                  <img src="{{ m.poster_url }}" alt="{{ m.title }} poster" />
+                  <span class="badge-status {% if m.status == 'now_showing' %}badge-now{% else %}badge-soon{% endif %}">
+                    {% if m.status == 'now_showing' %}Now Showing{% else %}Coming Soon{% endif %}
+                  </span>
+                  <span class="badge-rating">&#9733; {{ "%.1f"|format(m.rating) }}</span>
+                </a>
+                <div class="card-body">
+                  <h2 style="font-size:1.08rem;">{{ m.title }}</h2>
+                  <div class="meta-row">
+                    <span class="chip">{{ m.genre }}</span>
+                    <span class="chip">{{ m.language }}</span>
+                    <span class="chip">{{ m.duration }}</span>
+                  </div>
+                  <p style="font-size:0.82rem;color:var(--text-secondary);">{{ m.description[:90] }}...</p>
+                  <div style="margin-top:auto;display:flex;gap:8px;">
+                    <a href="{{ url_for('movie_details', movie_id=m.movie_id) }}" class="btn btn-secondary btn-sm" style="flex:1;">Details</a>
+                    {% if m.status == 'now_showing' %}
+                      <a href="{{ url_for('movie_details', movie_id=m.movie_id) }}#showtimes" class="btn btn-primary btn-sm" style="flex:1;">Book Now</a>
+                    {% endif %}
+                  </div>
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-box">
+            <h3>No movies matched your filters</h3>
+            <p style="color:var(--text-secondary);margin:8px 0 16px;">Try clearing your search or selecting another city/genre.</p>
+            <a href="{{ url_for('movies') }}" class="btn btn-primary">View All Movies</a>
+          </div>
+        {% endif %}
+      </div>
+
+    {# ==================== D. MOVIE DETAILS ==================== #}
+    {% elif page == 'movie_details' %}
+      <section class="page-head">
+        <div class="container details-grid">
+          <div class="details-poster">
+            <img src="{{ movie.poster_url }}" alt="{{ movie.title }} poster" />
+          </div>
+          <div>
+            <span class="badge-status {% if movie.status == 'now_showing' %}badge-now{% else %}badge-soon{% endif %}" style="position:static;display:inline-block;margin-bottom:10px;">
+              {% if movie.status == 'now_showing' %}Now Showing{% else %}Coming Soon{% endif %}
+            </span>
+            <h1 style="font-size:clamp(1.9rem,3.6vw,2.7rem);margin-bottom:10px;">{{ movie.title }}</h1>
+            <div class="meta-row" style="margin-bottom:16px;font-size:0.88rem;">
+              <span class="chip">&#9733; {{ "%.1f"|format(movie.rating) }} / 10</span>
+              <span class="chip">{{ movie.genre }}</span>
+              <span class="chip">{{ movie.language }}</span>
+              <span class="chip">{{ movie.duration }}</span>
+              <span class="chip">Rated {{ movie.certificate }}</span>
+              <span class="chip">Release: {{ movie.release_date }}</span>
+            </div>
+            <p style="color:#cbd5e1;max-width:740px;margin-bottom:18px;">{{ movie.description }}</p>
+
+            {% if cast_list %}
+              <p style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:20px;">
+                <strong style="color:#ffffff;">Cast:</strong> {{ cast_list|join(', ') }}
+              </p>
+            {% endif %}
+
+            {% if movie.status == 'now_showing' %}
+              <a href="#showtimes" class="btn btn-primary btn-lg">Select Theatre &amp; Showtime</a>
+            {% endif %}
+          </div>
+        </div>
+      </section>
+
+      <section class="container" id="showtimes" style="padding-top:34px;">
+        <h2 style="font-size:1.55rem;margin-bottom:16px;">Available Theatres, Dates &amp; Showtimes</h2>
+
+        {% if movie.status != 'now_showing' %}
+          <div class="empty-box">
+            <h3>Bookings Opening Soon</h3>
+            <p style="color:var(--text-secondary);margin:8px 0 16px;">{{ movie.title }} is scheduled for release on {{ movie.release_date }}.</p>
+            <a href="{{ url_for('movies', status='now_showing') }}" class="btn btn-primary">Browse Now Showing</a>
+          </div>
+        {% else %}
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:var(--bg-charcoal);padding:14px 18px;border-radius:14px;border:1px solid var(--border-subtle);margin-bottom:20px;">
+            <div class="date-tabs">
+              {% for d in available_dates %}
+                <a href="{{ url_for('movie_details', movie_id=movie.movie_id, date=d, location=selected_location) }}#showtimes" class="date-tab {% if selected_date == d %}active{% endif %}">
+                  {{ d }}
+                </a>
+              {% endfor %}
+            </div>
+
+            <form action="{{ url_for('movie_details', movie_id=movie.movie_id) }}#showtimes" method="GET" style="display:flex;gap:8px;align-items:center;">
+              <input type="hidden" name="date" value="{{ selected_date }}" />
+              <select name="location" class="form-control" style="min-width:180px;" aria-label="Filter theatres by city">
+                <option value="">All Cities</option>
+                {% for loc in available_locations %}
+                  <option value="{{ loc }}" {% if selected_location == loc %}selected{% endif %}>{{ loc }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-secondary btn-sm">Apply City</button>
+            </form>
+          </div>
+
+          {% if theatres %}
+            {% for t in theatres %}
+              <div class="theatre-row">
+                <div>
+                  <h3 style="font-size:1.15rem;margin-bottom:4px;">{{ t.theatre_name }}</h3>
+                  <p style="font-size:0.86rem;color:var(--text-secondary);">{{ t.location }} &mdash; {{ t.address }}</p>
+                </div>
+                <div class="slot-list">
+                  {% for s in t.shows %}
+                    <a href="{{ url_for('seats', show_id=s.show_id) }}" class="slot-link">
+                      <strong style="display:block;font-size:0.95rem;">{{ s.show_time }}</strong>
+                      <span style="font-size:0.74rem;opacity:0.9;">{{ currency_symbol }}{{ "%.0f"|format(s.ticket_price) }}+ &bull; {{ s.available_seats }} seats</span>
+                    </a>
+                  {% endfor %}
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="empty-box">
+              <h3>No shows available for this city/date filter</h3>
+              <a href="{{ url_for('movie_details', movie_id=movie.movie_id) }}#showtimes" class="btn btn-primary" style="margin-top:14px;">Reset Show Filters</a>
+            </div>
+          {% endif %}
+        {% endif %}
+      </section>
+
+    {# ==================== E. SEAT SELECTION (PURE HTML/CSS) ==================== #}
+    {% elif page == 'seats' %}
+      <section class="page-head">
+        <div class="container" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div>
+            <a href="{{ url_for('movie_details', movie_id=show.movie_id) }}" style="font-size:0.85rem;color:var(--text-secondary);">&larr; Back to Showtimes</a>
+            <h1 style="font-size:1.7rem;margin-top:4px;">{{ show.movie_title }} ({{ show.language }})</h1>
+            <p style="color:var(--text-secondary);font-size:0.9rem;">
+              {{ show.theatre_name }} ({{ show.location }}) &bull; {{ show.show_date }} &bull; {{ show.show_time }}
+            </p>
+          </div>
+          <div class="user-badge">{{ available_count }} / {{ total_seats }} Seats Available</div>
+        </div>
+      </section>
+
+      <div class="container">
+        <form action="{{ url_for('book', show_id=show.show_id) }}" method="POST" class="seats-grid-wrap">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+          <div class="auditorium">
+            <div class="seat-legend">
+              <span><span class="legend-dot" style="background:rgba(16,185,129,0.22);border:1px solid #10b981;"></span>Available (Standard)</span>
+              <span><span class="legend-dot" style="background:rgba(59,130,246,0.24);border:1px solid #3b82f6;"></span>Available (Executive)</span>
+              <span><span class="legend-dot" style="background:rgba(124,58,237,0.32);border:1px solid #a855f7;"></span>Premium VIP</span>
+              <span><span class="legend-dot" style="background:#e50914;border:1px solid #ff7a82;"></span>Selected</span>
+              <span><span class="legend-dot" style="background:rgba(100,116,139,0.4);border:1px solid #64748b;"></span>Booked</span>
+            </div>
+
+            <div style="text-align:center;margin-bottom:26px;">
+              <div class="cinema-screen"></div>
+              <span style="font-size:0.74rem;letter-spacing:0.2em;color:var(--text-muted);text-transform:uppercase;">All Eyes This Way &mdash; Screen</span>
+            </div>
+
+            {% set ns = namespace(last_tier='') %}
+            {% for row in seat_rows %}
+              {% if row.seat_type != ns.last_tier %}
+                {% set ns.last_tier = row.seat_type %}
+                <div class="tier-heading">{{ row.seat_type }} &mdash; {{ currency_symbol }}{{ "%.0f"|format(row.price) }}</div>
+              {% endif %}
+              <div class="seat-row">
+                <span class="row-tag">{{ row.row_letter }}</span>
+                {% for seat in row.seats %}
+                  {% if loop.index == 7 %}<span class="aisle"></span>{% endif %}
+                  <input
+                    type="checkbox"
+                    class="seat-checkbox"
+                    id="seat-{{ seat.seat_id }}"
+                    name="seat_ids"
+                    value="{{ seat.seat_id }}"
+                    {% if seat.status != 'available' %}disabled{% endif %}
+                  />
+                  <label
+                    for="seat-{{ seat.seat_id }}"
+                    class="seat-box tier-{{ seat.seat_type|lower }}"
+                    title="Seat {{ seat.seat_number }} ({{ seat.seat_type }} - {{ currency_symbol }}{{ '%.0f'|format(seat.price) }})"
+                  >
+                    {{ seat.seat_number[1:] }}
+                  </label>
+                {% endfor %}
+                <span class="row-tag">{{ row.row_letter }}</span>
+              </div>
+            {% endfor %}
+          </div>
+
+          <aside class="sidebar-panel">
+            <h2 style="font-size:1.3rem;margin-bottom:8px;">Ticket Pricing &amp; Confirm</h2>
+            <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:16px;">
+              Click any green, blue, or purple seat to select it (up to {{ max_seats_per_booking }} seats per booking). Selected seats highlight in red.
+            </p>
+
+            <div style="background:#090d1a;border:1px solid var(--border-subtle);border-radius:12px;padding:14px;margin-bottom:16px;font-size:0.88rem;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                <span>Standard (Rows A&ndash;C)</span>
+                <strong>{{ currency_symbol }}{{ "%.0f"|format(show.ticket_price) }}</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                <span>Executive (Rows D&ndash;F)</span>
+                <strong>{{ currency_symbol }}{{ "%.0f"|format(show.ticket_price + 60) }}</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                <span>Premium VIP (Rows G&ndash;H)</span>
+                <strong>{{ currency_symbol }}{{ "%.0f"|format(show.ticket_price + 140) }}</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding-top:8px;border-top:1px solid var(--border-subtle);color:var(--text-secondary);">
+                <span>Convenience Fee</span>
+                <span>{{ currency_symbol }}{{ "%.0f"|format(convenience_fee) }} / ticket</span>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">
+              Confirm &amp; Book Seats
+            </button>
+
+            <p style="font-size:0.78rem;color:var(--text-muted);margin-top:12px;text-align:center;">
+              Seat availability and final payable total are verified atomically on the server.
+            </p>
+          </aside>
+        </form>
+      </div>
+
+    {# ==================== F. BOOKING CONFIRMATION ==================== #}
+    {% elif page == 'confirmation' %}
+      <div class="container ticket-wrap">
+        <div class="alert alert-success no-print" style="margin-bottom:20px;">
+          <strong>Your movie tickets have been successfully booked!</strong> Present Booking ID <strong>{{ booking.booking_id }}</strong> at the theatre entrance.
+        </div>
+
+        <div class="ticket-box">
+          <div class="ticket-top">
+            <div>
+              <span style="font-size:0.74rem;letter-spacing:0.12em;text-transform:uppercase;color:#fb7185;font-weight:700;">MOVIE MAGIC E-TICKET</span>
+              <h1 style="font-size:1.5rem;margin-top:2px;">{{ booking.movie_title }}</h1>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:0.75rem;color:var(--text-secondary);">BOOKING ID</div>
+              <strong style="font-family:monospace;font-size:1.12rem;color:#6ee7b7;">{{ booking.booking_id }}</strong>
+            </div>
+          </div>
+
+          <div class="ticket-body">
+            <div>
+              <img src="{{ booking.poster_url }}" alt="{{ booking.movie_title }} poster" style="border-radius:10px;border:1px solid var(--border-subtle);" />
+            </div>
+
+            <div>
+              <div class="ticket-meta-grid">
+                <div>
+                  <label>Customer Name</label>
+                  <strong>{{ booking.customer_name }}</strong>
+                </div>
+                <div>
+                  <label>Booking Status</label>
+                  <strong style="color:#34d399;">{{ booking.booking_status }}</strong>
+                </div>
+                <div>
+                  <label>Theatre &amp; City</label>
+                  <strong>{{ booking.theatre_name }} ({{ booking.location }})</strong>
+                </div>
+                <div>
+                  <label>Show Date &amp; Time</label>
+                  <strong>{{ booking.show_date }} &bull; {{ booking.show_time }}</strong>
+                </div>
+                <div>
+                  <label>Seats ({{ booking.total_tickets }} Ticket{% if booking.total_tickets != 1 %}s{% endif %})</label>
+                  <strong style="color:#fecdd3;">{{ booking.seat_numbers|join(', ') }}</strong>
+                </div>
+                <div>
+                  <label>Total Price Paid</label>
+                  <strong style="color:#fb7185;font-size:1.15rem;">{{ currency_symbol }}{{ "%.2f"|format(booking.total_amount) }}</strong>
+                </div>
+              </div>
+
+              <p style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border-subtle);font-size:0.84rem;color:var(--text-secondary);">
+                Tickets Subtotal: {{ currency_symbol }}{{ "%.2f"|format(ticket_subtotal) }} &nbsp;|&nbsp;
+                Convenience Fee: {{ currency_symbol }}{{ "%.2f"|format(convenience_total) }} &nbsp;|&nbsp;
+                Venue: {{ booking.address }}
+              </p>
+            </div>
+          </div>
+
+          <div class="no-print" style="padding:16px 26px;background:rgba(5,6,11,0.6);border-top:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+            <span style="font-size:0.84rem;color:var(--text-secondary);">
+              Print Tip: Press <strong>Ctrl+P</strong> (Windows) or <strong>Cmd+P</strong> (Mac) to print or save as PDF.
+            </span>
+            <div style="display:flex;gap:10px;">
+              <a href="{{ url_for('my_bookings') }}" class="btn btn-purple btn-sm">My Bookings</a>
+              <a href="{{ url_for('movies') }}" class="btn btn-secondary btn-sm">Book More Movies</a>
+            </div>
+          </div>
+        </div>
+
+        {% if booking.notification %}
+          <div class="info-card no-print" style="margin-top:20px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <strong>Notification Dispatch ({{ booking.notification.channel }})</strong>
+              <span class="user-badge">{{ booking.notification.delivery_status|upper }}</span>
+            </div>
+            <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:8px;">
+              To: {{ booking.notification.recipient }} &mdash; {{ booking.notification.subject }}
+            </p>
+            <pre style="white-space:pre-wrap;font-size:0.8rem;color:#cbd5e1;background:#090d1a;padding:12px;border-radius:10px;border:1px solid var(--border-subtle);">{{ booking.notification.message_preview }}</pre>
+          </div>
+        {% endif %}
+      </div>
+
+    {# ==================== G. MY BOOKINGS ==================== #}
+    {% elif page == 'bookings' %}
+      <section class="page-head">
+        <div class="container" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
+          <div>
+            <h1 style="font-size:2rem;margin-bottom:4px;">My Bookings</h1>
+            <p style="color:var(--text-secondary);">Booking history for {{ current_user.full_name }} ({{ current_user.email }})</p>
+          </div>
+          <a href="{{ url_for('movies') }}" class="btn btn-primary">Book New Ticket</a>
+        </div>
+      </section>
+
+      <div class="container" style="padding-top:26px;">
+        {% if bookings %}
+          {% for b in bookings %}
+            <article class="booking-row">
+              <img src="{{ b.poster_url }}" alt="{{ b.movie_title }} poster" style="border-radius:10px;" />
+              <div>
+                <div style="font-family:monospace;font-size:0.85rem;color:#93c5fd;font-weight:700;">
+                  {{ b.booking_id }} &bull; {{ b.booking_status }}
+                </div>
+                <h2 style="font-size:1.2rem;margin:4px 0;">{{ b.movie_title }} ({{ b.language }})</h2>
+                <p style="font-size:0.88rem;color:var(--text-secondary);">
+                  {{ b.theatre_name }} ({{ b.location }}) &bull; {{ b.show_date }} at {{ b.show_time }}
+                </p>
+                <p style="font-size:0.88rem;color:#e2e8f0;margin-top:4px;">
+                  <strong>Seats:</strong> {{ b.seat_numbers|join(', ') }} ({{ b.total_tickets }} ticket{% if b.total_tickets != 1 %}s{% endif %})
+                </p>
+              </div>
+              <div style="text-align:right;display:flex;flex-direction:column;gap:8px;align-items:flex-end;">
+                <strong style="font-size:1.2rem;color:#fb7185;">{{ currency_symbol }}{{ "%.2f"|format(b.total_amount) }}</strong>
+                <a href="{{ url_for('confirmation', booking_id=b.booking_id) }}" class="btn btn-secondary btn-sm">View Ticket</a>
+              </div>
+            </article>
+          {% endfor %}
+        {% else %}
+          <div class="empty-box">
+            <h3>No bookings found</h3>
+            <p style="color:var(--text-secondary);margin:8px 0 16px;">You haven't booked any tickets yet. Browse movies to book your seats!</p>
+            <a href="{{ url_for('movies') }}" class="btn btn-primary">Explore Movies</a>
+          </div>
+        {% endif %}
+      </div>
+
+    {# ==================== H. ABOUT US ==================== #}
+    {% elif page == 'about' %}
+      <section class="page-head">
+        <div class="container">
+          <h1 style="font-size:2.1rem;margin-bottom:8px;">About MOVIE MAGIC</h1>
+          <p style="color:var(--text-secondary);max-width:760px;">
+            Movie Magic is a smart cinema ticket booking platform built for college project demonstration
+            and cloud scalability using Python Flask, SQLite, and AWS services.
+          </p>
+        </div>
+      </section>
+
+      <div class="container">
+        <div class="info-grid">
+          <div class="info-card">
+            <h2 style="font-size:1.25rem;margin-bottom:10px;color:#fb7185;">Project Objectives</h2>
+            <p style="color:var(--text-secondary);font-size:0.92rem;">
+              Eliminate manual box-office queues, deliver instant movie search across cities and genres,
+              provide pure HTML/CSS interactive seat booking, and guarantee zero double bookings using atomic
+              database transactions.
+            </p>
+          </div>
+          <div class="info-card">
+            <h2 style="font-size:1.25rem;margin-bottom:10px;color:#a78bfa;">Security &amp; Reliability</h2>
+            <p style="color:var(--text-secondary);font-size:0.92rem;">
+              Uses Werkzeug password hashing, HTTP-only Flask sessions, CSRF token verification, parameterized SQL,
+              booking ownership checks, and strict server-side ticket price computation.
+            </p>
+          </div>
+          <div class="info-card">
+            <h2 style="font-size:1.25rem;margin-bottom:10px;color:#60a5fa;">AWS Cloud Ready</h2>
+            <p style="color:var(--text-secondary);font-size:0.92rem;">
+              Includes modular Boto3 integrations for Amazon DynamoDB (with GSIs and TransactWriteItems),
+              Amazon SNS confirmation alerts, least-privilege EC2 IAM roles, and Gunicorn + Nginx deployment.
+            </p>
+          </div>
+        </div>
+      </div>
+
+    {# ==================== I. CONTACT US ==================== #}
+    {% elif page == 'contact' %}
+      <section class="page-head">
+        <div class="container">
+          <h1 style="font-size:2rem;margin-bottom:4px;">Contact Support</h1>
+          <p style="color:var(--text-secondary);">Send us questions about bookings, theatres, or technical feedback.</p>
+        </div>
+      </section>
+
+      <div class="container contact-grid">
+        <div class="info-card">
+          <h2 style="font-size:1.3rem;margin-bottom:16px;">Send a Message</h2>
+          <form action="{{ url_for('contact') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <div class="form-group">
+              <label class="form-label" for="name">Name</label>
+              <input type="text" id="name" name="name" class="form-control" value="{{ form_data.get('name', current_user.full_name if current_user else '') }}" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="email">Email Address</label>
+              <input type="email" id="email" name="email" class="form-control" value="{{ form_data.get('email', current_user.email if current_user else '') }}" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="subject">Subject</label>
+              <input type="text" id="subject" name="subject" class="form-control" value="{{ form_data.get('subject', '') }}" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="message">Message</label>
+              <textarea id="message" name="message" rows="5" class="form-control" required minlength="10">{{ form_data.get('message', '') }}</textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Submit Message</button>
+          </form>
+        </div>
+
+        <div class="info-card">
+          <h2 style="font-size:1.3rem;margin-bottom:16px;">Support Information</h2>
+          <p style="color:var(--text-secondary);margin-bottom:12px;">
+            <strong style="color:#fff;">Email:</strong><br />support@moviemagic.com
+          </p>
+          <p style="color:var(--text-secondary);margin-bottom:12px;">
+            <strong style="color:#fff;">Phone:</strong><br />+91 1800-120-9090
+          </p>
+          <p style="color:var(--text-secondary);margin-bottom:12px;">
+            <strong style="color:#fff;">Office:</strong><br />HITEC City Tech Park, Hyderabad, Telangana
+          </p>
+          <p style="color:var(--text-secondary);">
+            <strong style="color:#fff;">Hours:</strong><br />Mon &ndash; Sun, 8:00 AM to 11:30 PM IST
+          </p>
+        </div>
+      </div>
+
+    {# ==================== J. ERROR PAGE ==================== #}
+    {% else %}
+      <div class="container">
+        <div class="empty-box" style="margin-top:48px;">
+          <h1 style="font-size:2.4rem;margin-bottom:8px;">{{ error_code|default('404') }} &mdash; {{ error_title|default('Page Not Found') }}</h1>
+          <p style="color:var(--text-secondary);margin-bottom:20px;">{{ error_message|default('The requested page could not be found.') }}</p>
+          <a href="{{ url_for('index') }}" class="btn btn-primary">Return Home</a>
+        </div>
+      </div>
+    {% endif %}
+  </main>
+
+  <footer>
+    <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <span>&copy; 2026 MOVIE MAGIC &mdash; Your Movie. Your Seats. Your Experience.</span>
+      <span><a href="{{ url_for('index') }}">Home</a> &bull; <a href="{{ url_for('movies') }}">Movies</a> &bull; <a href="{{ url_for('about') }}">About</a> &bull; <a href="{{ url_for('contact') }}">Contact</a></span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MOVIE MAGIC — Your Movie. Your Seats. Your Experience.</title>
+  <style>
+    :root {
+      --bg-black: #05060b;
+      --bg-navy: #0a0f1e;
+      --bg-charcoal: #121728;
+      --bg-card: #161c30;
+      --bg-card-hover: #1e2640;
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --accent-red: #e50914;
+      --accent-red-hover: #ff2230;
+      --accent-purple: #7c3aed;
+      --accent-blue: #3b82f6;
+      --accent-green: #10b981;
+      --accent-gold: #f59e0b;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-card: 0 16px 38px rgba(0, 0, 0, 0.5);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(124, 58, 237, 0.16), transparent 36%),
+        radial-gradient(circle at top left, rgba(229, 9, 20, 0.14), transparent 34%),
+        linear-gradient(180deg, var(--bg-black) 0%, var(--bg-navy) 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+
+    .container {
+      width: min(1220px, 92%);
+      margin: 0 auto;
+    }
+
+    /* Pure-CSS Responsive Navigation */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(5, 6, 11, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 14px 0;
+      position: relative;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent-red), var(--accent-purple));
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 22px rgba(229, 9, 20, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      display: block;
+      background: linear-gradient(90deg, #ffffff, #fca5a5);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-tag {
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      display: block;
+    }
+
+    .nav-toggle-check { display: none; }
+
+    .nav-toggle-label {
+      display: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex: 1;
+      margin-left: 16px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      list-style: none;
+    }
+
+    .nav-link {
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all 0.25s ease;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-link.active {
+      box-shadow: inset 0 -2px 0 var(--accent-red);
+    }
+
+    .nav-auth {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .user-badge {
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(124, 58, 237, 0.2);
+      border: 1px solid rgba(124, 58, 237, 0.45);
+      color: #e9d5ff;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+      text-align: center;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-red), #b80710);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(229, 9, 20, 0.34);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--accent-red-hover), var(--accent-red));
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(229, 9, 20, 0.48);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: var(--border-subtle);
+      color: #ffffff;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.14);
+      transform: translateY(-1px);
+    }
+
+    .btn-purple {
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+      color: #ffffff;
+    }
+
+    .btn-purple:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .btn-sm { padding: 7px 14px; font-size: 0.84rem; border-radius: 8px; }
+    .btn-lg { padding: 13px 24px; font-size: 1rem; border-radius: 12px; }
+
+    /* Alerts */
+    .flash-stack {
+      padding-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .alert {
+      padding: 13px 18px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.92rem;
+      animation: fadeSlide 0.35s ease;
+    }
+
+    .alert-success { border-left: 4px solid var(--accent-green); color: #a7f3d0; }
+    .alert-error { border-left: 4px solid var(--accent-red); color: #fecdd3; }
+    .alert-warning { border-left: 4px solid var(--accent-gold); color: #fde68a; }
+    .alert-info { border-left: 4px solid var(--accent-blue); color: #bfdbfe; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 48px 0 38px;
+      border-bottom: 1px solid var(--border-subtle);
+      background:
+        radial-gradient(ellipse at 78% 28%, rgba(229, 9, 20, 0.22), transparent 54%),
+        radial-gradient(ellipse at 20% 70%, rgba(124, 58, 237, 0.22), transparent 50%);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr;
+      gap: 34px;
+      align-items: center;
+    }
+
+    .kicker {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(229, 9, 20, 0.16);
+      border: 1px solid rgba(229, 9, 20, 0.4);
+      color: #fda4af;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.1rem, 4.2vw, 3.3rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(90deg, #ff3642, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-lead {
+      color: var(--text-secondary);
+      font-size: 1.02rem;
+      max-width: 580px;
+      margin-bottom: 22px;
+    }
+
+    .spotlight-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.65);
+      display: grid;
+      grid-template-columns: 145px 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .spotlight-poster {
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 400 / 560;
+    }
+
+    .spotlight-poster img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Search & Filter Bar */
+    .search-box {
+      margin-top: 28px;
+      background: rgba(18, 23, 40, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .search-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: #090d1a;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.93rem;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent-red);
+      box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.2);
+    }
+
+    /* Welcome Strip */
+    .welcome-strip {
+      margin-top: 30px;
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.18), rgba(229, 9, 20, 0.12));
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-md);
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    /* Sections & Movie Cards */
+    .section {
+      padding-top: 44px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 1.55rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-bar {
+      width: 5px;
+      height: 24px;
+      border-radius: 99px;
+      background: linear-gradient(180deg, var(--accent-red), var(--accent-purple));
+      display: inline-block;
+    }
+
+    .section-sub {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .movie-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 22px;
+    }
+
+    .movie-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .movie-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(229, 9, 20, 0.5);
+      background: var(--bg-card-hover);
+    }
+
+    .poster-box {
+      position: relative;
+      aspect-ratio: 400 / 540;
+      overflow: hidden;
+      background: #080b14;
+    }
+
+    .poster-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+
+    .movie-card:hover .poster-box img {
+      transform: scale(1.05);
+    }
+
+    .badge-status {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .badge-now {
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .badge-soon {
+      background: rgba(124, 58, 237, 0.3);
+      color: #ddd6fe;
+      border: 1px solid rgba(124, 58, 237, 0.6);
+    }
+
+    .badge-rating {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(5, 6, 11, 0.85);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fbbf24;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .chip {
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .card-actions {
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    /* Info Grid (About & Contact Preview on Homepage) */
+    .split-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 44px 20px;
+      background: var(--bg-charcoal);
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius-lg);
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 64px;
+      background: #040509;
+      border-top: 1px solid var(--border-subtle);
+      padding: 42px 0 24px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
+      gap: 28px;
+      margin-bottom: 28px;
+    }
+
+    .footer-h {
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 12px;
+      color: #ffffff;
+    }
+
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .footer-links a:hover { color: #ffffff; }
+
+    .footer-bottom {
+      padding-top: 18px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Responsive Media Queries */
+    @media (max-width: 960px) {
+      .hero-grid, .split-cards, .footer-grid {
+        grid-template-columns: 1fr;
+      }
+      .search-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .nav-toggle-label { display: inline-block; }
+      .nav-menu {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        margin-left: 0;
+        padding-top: 12px;
+        border-top: 1px solid var(--border-subtle);
+      }
+      .nav-toggle-check:checked ~ .nav-menu {
+        display: flex;
+      }
+      .nav-links {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+
+    @media (max-width: 580px) {
+      .search-grid { grid-template-columns: 1fr; }
+      .spotlight-card { grid-template-columns: 105px 1fr; }
+      .movie-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3a2 2 0 1 0 0 4v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2 2 0 1 0 0-4V6Z" stroke="#fff" stroke-width="2"/>
+            <polygon points="10,9 16,12 10,15" fill="#fff"/>
+          </svg>
+        </span>
+        <span>
+          <span class="brand-title">MOVIE MAGIC</span>
+          <span class="brand-tag">Your Movie. Your Seats. Your Experience.</span>
+        </span>
+      </a>
+
+      <input type="checkbox" id="nav-toggle" class="nav-toggle-check" />
+      <label for="nav-toggle" class="nav-toggle-label">Menu &#9776;</label>
+
+      <div class="nav-menu">
+        <ul class="nav-links">
+          <li><a href="{{ url_for('index') }}" class="nav-link active">Home</a></li>
+          <li><a href="{{ url_for('movies') }}" class="nav-link">Movies</a></li>
+          <li><a href="{{ url_for('my_bookings') }}" class="nav-link">My Bookings</a></li>
+          <li><a href="{{ url_for('about') }}" class="nav-link">About</a></li>
+          <li><a href="{{ url_for('contact') }}" class="nav-link">Contact</a></li>
+        </ul>
+
+        <div class="nav-auth">
+          {% if current_user %}
+            <span class="user-badge">{{ current_user.full_name }}</span>
+            <form action="{{ url_for('logout') }}" method="POST" style="display:inline;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button type="submit" class="btn btn-secondary btn-sm">Logout</button>
+            </form>
+          {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-secondary btn-sm">Login</a>
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Register</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="container flash-stack">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category if category in ('success','error','warning','info') else 'info' }}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <span class="kicker">Smart Cinema Booking Platform</span>
+            <h1>Your Movie. Your Seats.<br /><span>Your Experience.</span></h1>
+            <p class="hero-lead">
+              Explore blockbusters across top multiplexes in Hyderabad, Bengaluru, Mumbai, and Delhi NCR.
+              Choose your preferred auditorium seats in real time and receive instant ticket confirmation.
+            </p>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+              <a href="{{ url_for('movies') }}" class="btn btn-primary btn-lg">Browse All Movies</a>
+              {% if current_user %}
+                <a href="{{ url_for('my_bookings') }}" class="btn btn-secondary btn-lg">My Bookings</a>
+              {% else %}
+                <a href="{{ url_for('register') }}" class="btn btn-secondary btn-lg">Create Account</a>
+              {% endif %}
+            </div>
+          </div>
+
+          {% if hero_movie %}
+          <div class="spotlight-card">
+            <div class="spotlight-poster">
+              <img src="{{ hero_movie.poster_url }}" alt="{{ hero_movie.title }} poster" />
+            </div>
+            <div>
+              <div style="font-size:0.76rem;color:#fbbf24;font-weight:700;text-transform:uppercase;margin-bottom:6px;">
+                Featured Premiere &bull; &#9733; {{ "%.1f"|format(hero_movie.rating) }}
+              </div>
+              <h2 style="font-size:1.35rem;margin-bottom:6px;">{{ hero_movie.title }}</h2>
+              <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:10px;">
+                {{ hero_movie.genre }} &bull; {{ hero_movie.language }} &bull; {{ hero_movie.duration }}
+              </p>
+              <p style="font-size:0.85rem;color:#cbd5e1;margin-bottom:14px;">
+                {{ hero_movie.description[:125] }}...
+              </p>
+              <a href="{{ url_for('movie_details', movie_id=hero_movie.movie_id) }}" class="btn btn-primary btn-sm">
+                Book Now
+              </a>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="search-box">
+          <form action="{{ url_for('index') }}" method="GET" class="search-grid">
+            <input
+              type="text"
+              name="search"
+              value="{{ selected_search }}"
+              class="form-control"
+              placeholder="Search movies by name, genre, or cast..."
+              aria-label="Search movies"
+            />
+            <select name="location" class="form-control" aria-label="Select city">
+              <option value="">All Cities</option>
+              {% for loc in locations %}
+                <option value="{{ loc }}" {% if selected_location == loc %}selected{% endif %}>{{ loc }}</option>
+              {% endfor %}
+            </select>
+            <select name="genre" class="form-control" aria-label="Filter by genre">
+              <option value="">All Genres</option>
+              {% for g in genres %}
+                <option value="{{ g }}" {% if selected_genre == g %}selected{% endif %}>{{ g }}</option>
+              {% endfor %}
+            </select>
+            <div style="display:flex;gap:8px;">
+              <button type="submit" class="btn btn-primary">Search</button>
+              {% if has_filters %}
+                <a href="{{ url_for('index') }}" class="btn btn-secondary">Reset</a>
+              {% endif %}
+            </div>
+          </form>
+        </div>
+
+        <div class="welcome-strip">
+          <div>
+            <h2 style="font-size:1.18rem;margin-bottom:2px;">
+              {% if current_user %}
+                Welcome back, {{ current_user.full_name }}! Ready for your next show?
+              {% else %}
+                Welcome to Movie Magic &mdash; Fast, Pure-HTML &amp; Cloud-Ready Ticketing
+              {% endif %}
+            </h2>
+            <p style="font-size:0.88rem;color:var(--text-secondary);">
+              Standard, Executive &amp; VIP Recliner seats with live server-side availability checks.
+            </p>
+          </div>
+          {% if not current_user %}
+            <div style="display:flex;gap:10px;">
+              <a href="{{ url_for('login') }}" class="btn btn-secondary btn-sm">Sign In</a>
+              <a href="{{ url_for('register') }}" class="btn btn-purple btn-sm">Join Free</a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+    {% macro movie_card(movie) %}
+    <article class="movie-card">
+      <a href="{{ url_for('movie_details', movie_id=movie.movie_id) }}" class="poster-box">
+        <img src="{{ movie.poster_url }}" alt="{{ movie.title }} poster" />
+        <span class="badge-status {% if movie.status == 'now_showing' %}badge-now{% else %}badge-soon{% endif %}">
+          {% if movie.status == 'now_showing' %}Now Showing{% else %}Coming Soon{% endif %}
+        </span>
+        <span class="badge-rating">&#9733; {{ "%.1f"|format(movie.rating) }}</span>
+      </a>
+      <div class="card-body">
+        <h3 class="card-title">{{ movie.title }}</h3>
+        <div class="meta-row">
+          <span class="chip">{{ movie.genre }}</span>
+          <span class="chip">{{ movie.language }}</span>
+          <span class="chip">{{ movie.duration }}</span>
+        </div>
+        <div class="card-actions">
+          <a href="{{ url_for('movie_details', movie_id=movie.movie_id) }}" class="btn btn-primary btn-sm" style="width:100%;">
+            {% if movie.status == 'now_showing' %}Book Now{% else %}View Details{% endif %}
+          </a>
+        </div>
+      </div>
+    </article>
+    {% endmacro %}
+
+    <div class="container">
+      {% if has_filters %}
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title"><span class="title-bar"></span> Filtered Movies ({{ filtered_movies|length }})</h2>
+              <p class="section-sub">Results matching your search and filter selection</p>
+            </div>
+            <a href="{{ url_for('movies', search=selected_search, location=selected_location, genre=selected_genre) }}" class="btn btn-secondary btn-sm">
+              Advanced Filters
+            </a>
+          </div>
+          {% if filtered_movies %}
+            <div class="movie-grid">
+              {% for movie in filtered_movies %}
+                {{ movie_card(movie) }}
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty-box">
+              <h3 style="margin-bottom:8px;">No movies matched your criteria</h3>
+              <p style="color:var(--text-secondary);margin-bottom:16px;">Try clearing a filter or viewing all available movies.</p>
+              <a href="{{ url_for('index') }}" class="btn btn-primary">Reset Search</a>
+            </div>
+          {% endif %}
+        </section>
+      {% else %}
+        {% if trending_movies %}
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title"><span class="title-bar"></span> Trending Movies</h2>
+              <p class="section-sub">Most popular titles audiences are booking right now</p>
+            </div>
+            <a href="{{ url_for('movies', sort='popularity') }}" class="btn btn-secondary btn-sm">View All</a>
+          </div>
+          <div class="movie-grid">
+            {% for movie in trending_movies %}
+              {{ movie_card(movie) }}
+            {% endfor %}
+          </div>
+        </section>
+        {% endif %}
+
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title"><span class="title-bar"></span> Now Showing</h2>
+              <p class="section-sub">Reserve seats for today's and upcoming theatre shows</p>
+            </div>
+            <a href="{{ url_for('movies', status='now_showing') }}" class="btn btn-secondary btn-sm">All Now Showing</a>
+          </div>
+          <div class="movie-grid">
+            {% for movie in now_showing_movies %}
+              {{ movie_card(movie) }}
+            {% endfor %}
+          </div>
+        </section>
+
+        {% if featured_movies %}
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title"><span class="title-bar"></span> Featured Picks</h2>
+              <p class="section-sub">Top-rated cinema experiences selected for you</p>
+            </div>
+            <a href="{{ url_for('movies', sort='rating') }}" class="btn btn-secondary btn-sm">Top Rated</a>
+          </div>
+          <div class="movie-grid">
+            {% for movie in featured_movies %}
+              {{ movie_card(movie) }}
+            {% endfor %}
+          </div>
+        </section>
+        {% endif %}
+
+        {% if coming_soon_movies %}
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title"><span class="title-bar"></span> Coming Soon</h2>
+              <p class="section-sub">Upcoming theatrical releases arriving soon</p>
+            </div>
+            <a href="{{ url_for('movies', status='coming_soon') }}" class="btn btn-secondary btn-sm">Upcoming</a>
+          </div>
+          <div class="movie-grid">
+            {% for movie in coming_soon_movies %}
+              {{ movie_card(movie) }}
+            {% endfor %}
+          </div>
+        </section>
+        {% endif %}
+      {% endif %}
+
+      <section class="section">
+        <div class="split-cards">
+          <div class="panel-card">
+            <h2 class="section-title" style="margin-bottom:10px;"><span class="title-bar"></span> About Movie Magic</h2>
+            <p style="color:var(--text-secondary);font-size:0.93rem;margin-bottom:16px;">
+              Movie Magic is a smart Flask-based cinema ticketing platform engineered with SQLite transactions
+              for zero double-booking locally and modular Boto3 services for Amazon DynamoDB, Amazon SNS,
+              AWS IAM, and Amazon EC2 deployment.
+            </p>
+            <a href="{{ url_for('about') }}" class="btn btn-secondary btn-sm">Read Full Project Overview</a>
+          </div>
+
+          <div class="panel-card">
+            <h2 class="section-title" style="margin-bottom:10px;"><span class="title-bar"></span> Need Help? Contact Us</h2>
+            <p style="color:var(--text-secondary);font-size:0.93rem;margin-bottom:10px;">
+              Email: <strong>support@moviemagic.com</strong> &bull; Helpline: <strong>+91 1800-120-9090</strong>
+            </p>
+            <p style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:16px;">
+              Have feedback about a showtime, theatre partner, or booking confirmation? Send us a message anytime.
+            </p>
+            <a href="{{ url_for('contact') }}" class="btn btn-primary btn-sm">Open Contact Form</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <strong style="font-size:1.15rem;letter-spacing:0.04em;">MOVIE MAGIC</strong>
+          <p style="color:var(--text-secondary);font-size:0.86rem;margin-top:6px;">
+            Your Movie. Your Seats. Your Experience. Cloud-ready movie ticketing powered by Python Flask.
+          </p>
+        </div>
+        <div>
+          <div class="footer-h">Navigation</div>
+          <ul class="footer-links">
+            <li><a href="{{ url_for('index') }}">Home</a></li>
+            <li><a href="{{ url_for('movies') }}">Movies</a></li>
+            <li><a href="{{ url_for('my_bookings') }}">My Bookings</a></li>
+            <li><a href="{{ url_for('about') }}">About Us</a></li>
+            <li><a href="{{ url_for('contact') }}">Contact Us</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-h">Cities</div>
+          <ul class="footer-links">
+            <li><a href="{{ url_for('movies', location='Hyderabad') }}">Hyderabad</a></li>
+            <li><a href="{{ url_for('movies', location='Bengaluru') }}">Bengaluru</a></li>
+            <li><a href="{{ url_for('movies', location='Mumbai') }}">Mumbai</a></li>
+            <li><a href="{{ url_for('movies', location='Delhi NCR') }}">Delhi NCR</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-h">Demo Credentials</div>
+          <p style="color:var(--text-secondary);font-size:0.85rem;">
+            Email: <code>demo@moviemagic.com</code><br />
+            Pass: <code>DemoUser@123</code>
+          </p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 MOVIE MAGIC. Built with Python Flask &amp; SQLite (AWS-Ready).</span>
+        <span>Backend: {{ db_backend|upper }} | Notifications: {{ notification_backend|upper }}</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
